@@ -20,10 +20,12 @@ In the early stages of Tarzan, we followed the traditional **"Arduino-based"** a
 
 <img src="https://github.com/user-attachments/assets/9061b05f-b4e3-4791-870f-ba49d64854b9" height="400" width="300" align=right>
 
-### what is Work-queue Architecture?
+### What is Work-queue?
 To tackle this problem described above we came up with a **queue based architecture** by utilizing zephyr's [workqueue](https://docs.zephyrproject.org/latest/kernel/services/threads/workqueue.html) API. Core Idea :-
 1. This architecture divides core functionalities into different tasks.
 2. These tasks are added to a dedicated queue and executed when a specific condition is met, such as receiving a command or triggering a timer. While this queue operates independently of Zephyr's system queue, tasks can also be pushed onto the system queue if needed.
 3. A dedicated thread handles task execution, enabling faster and more efficient processing.
 4. Once a task is completed, it is removed from the queue, allowing the next task to execute seamlessly. The process continues dynamically as new tasks are added.
-In Tarzan 
+
+### Stepper Library
+In the R25 rover the arm was fully based on stepper motors, which were required to run at 60-90 rpm. While working on the stepper motor we used the basic code logic that is to turn a gpio on and off continously with a delay in between. The stepper was definitely running with this however it was way too slow at 1-2 rpm. After debugging we found that this is due to the sleep function of zephyr's api, which itself took lot of time to execute, wherein if a 50 microseconds delay was put a delay 200 microseconds was given, changing  
