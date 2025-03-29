@@ -28,4 +28,17 @@ To tackle this problem described above we came up with a **queue based architect
 4. Once a task is completed, it is removed from the queue, allowing the next task to execute seamlessly. The process continues dynamically as new tasks are added.
 
 ### Stepper Library
-In the R25 rover the arm was fully based on stepper motors, which were required to run at 60-90 rpm. While working on the stepper motor we used the basic code logic that is to turn a gpio on and off continously with a delay in between. The stepper was definitely running with this however it was way too slow at 1-2 rpm. After debugging we found that this is due to the sleep function of zephyr's api, which itself took lot of time to execute, wherein if a 50 microseconds delay was put a delay 200 microseconds was given, changing  
+In the R25 rover, the arm was entirely driven by stepper motors, which needed to operate at 60–90 RPM. Initially, we implemented a basic control logic that toggled a GPIO pin on and off continuously with a delay between pulses. While this approach did make the stepper motor move, it was extremely slow, achieving only 1–2 RPM.
+
+After debugging, we discovered that the issue stemmed from Zephyr’s API sleep function, which introduced significant delays. A 50-microsecond sleep was actually taking 200 microseconds to execute, severely limiting the stepper’s speed.
+
+To resolve this, we decided to rewrite the [Arduino ContinuousStepper](https://github.com/bblanchon/ArduinoContinuousStepper) library for our project. This optimization proved highly effective, allowing us to achieve speeds of 90–100 RPM.
+
+(The recorded stepper pulse can be viewed using the files in repo at misc/sample_data using [pulseview](https://sigrok.org/wiki/PulseView))
+
+### Inverse Kinematics 
+To operate the arm with greater precision and control we decided to implement inverse kinematics. The src code was generated using MATLAB which can be viewed at https://github.com/dagaayush1205/Baahubali.
+
+Initially, we used an IMU to calculate the arm's angle for kinematics. However, despite extensive testing, the IMU failed to initialize and function correctly. We suspected this was due to the long wiring between the arm and the control PCB, as I²C has a practical limit of 5 meters. We even attempted to mitigate this issue by adding a pull-up resistor, but it didn’t resolve the problem.
+
+As a result, we abandoned the IMU approach and instead relied on the step count of the stepper motors, which was already being precisely tracked, along with limit switches. The idea was to move the arm links to their end positions, where they would trigger the limit switches, establishing a reference angle. From there, the step count of the stepper motors was used to accurately calculate the arm’s movement.
