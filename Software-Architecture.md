@@ -48,4 +48,4 @@ To control the rover, we opted for an RC transmitter, Taranis QX7, instead of se
 
 On the Nucleo side, we used a SBUS receiver. SBUS is a highly reliable protocol that transmits 16 channels as a single packet and includes parity checking, which helps detect and handle incorrect packets. For more details on SBUS decoding, you can explore our implementation in the lib directory of Tarzan or check out this [repository](https://github.com/bolderflight/sbus/tree/main).
 
-The Nucleo further communicates with the base station using a telemetry module and a USB connection to the onboard LattePanda computer. To ensure efficient and secure communication, we structured the transmitted variables into a struct and used the COBS (Consistent Overhead Byte Stuffing) protocol and added CRC checking for error detection.
+The Nucleo further communicates with the base station using a telemetry module and a USB connection (using CDC-ACM uart) to the onboard LattePanda computer. To ensure efficient and secure communication, we structured the transmitted variables into a struct and used the COBS (Consistent Overhead Byte Stuffing) protocol and added CRC checking for error detection.
